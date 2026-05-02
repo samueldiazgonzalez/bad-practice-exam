@@ -70,7 +70,7 @@ class CreateUserServiceTest {
     assertTrue(result != null);
     assertTrue(result.getId().value().equals("u-01"));
     verify(saveUserPort).save(any(UserModel.class));
-    verify(emailNotificationService).notifyUserCreated(savedUser, "Pass1234");
+    verify(emailNotificationService).notifyUserCreated(savedUser);
   }
 
   @Test

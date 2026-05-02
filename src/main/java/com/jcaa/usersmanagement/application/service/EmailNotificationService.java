@@ -24,29 +24,18 @@ public final class EmailNotificationService {
 
   private static final String TOKEN_NAME     = "name";
   private static final String TOKEN_EMAIL    = "email";
-  private static final String TOKEN_PASSWORD = "password";
   private static final String TOKEN_ROLE     = "role";
   private static final String TOKEN_STATUS   = "status";
 
   private final EmailSenderPort emailSenderPort;
 
-  public void notifyUserCreated(final UserModel user, final String plainPassword) {
-    // Clean Code - Regla 25 (claridad sobre ingenio) y Regla 26 (evitar sobrecompactación):
-    // Se comprime toda la operación en una cadena de llamadas anidadas en una sola expresión.
-    // Aunque "funciona", sacrifica completamente la legibilidad.
-    // Clean Code - Regla 3 (un solo nivel de abstracción por función):
-    // Esta línea mezcla niveles de abstracción radicalmente distintos en una sola expresión:
-    //   - Alto nivel:  "notificar al usuario creado"
-    //   - Medio nivel: buildDestination(), sendOrLog()
-    //   - Bajo nivel:  loadTemplate() (I/O de classpath), renderTemplate() (manipulación de Strings)
-    // La regla dice: dentro del mismo método no deben convivir reglas de negocio
-    // con detalles técnicos de I/O, parseo o formateo de texto.
-    // Clean Code - Regla 11 (evitar duplicación): la construcción de tokens del mapa
-    // es idéntica a la de notifyUserUpdated — debería centralizarse.
+  public void notifyUserCreated(final UserModel user) {
+    // Corrección de seguridad:
+    // el correo de bienvenida no incluye contraseñas ni otros secretos transitivos.
     sendOrLog(buildDestination(user, SUBJECT_CREATED,
         renderTemplate(loadTemplate("user-created.html"),
             Map.of(TOKEN_NAME, user.getName().value(), TOKEN_EMAIL, user.getEmail().value(),
-                TOKEN_PASSWORD, plainPassword, TOKEN_ROLE, user.getRole().name()))));
+                TOKEN_ROLE, user.getRole().name()))));
   }
 
   public void notifyUserUpdated(final UserModel user) {
@@ -69,7 +58,8 @@ public final class EmailNotificationService {
   public void sendNotificationWithFlag(
       final UserModel user, final boolean includePassword, final String plainPassword) {
     if (includePassword) {
-      notifyUserCreated(user, plainPassword);
+      // Corrección de seguridad: el flag no reintroduce contraseñas en el correo.
+      notifyUserCreated(user);
     } else {
       notifyUserUpdated(user);
     }

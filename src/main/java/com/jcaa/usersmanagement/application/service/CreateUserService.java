@@ -72,9 +72,10 @@ public final class CreateUserService implements CreateUserUseCase {
     // guardar el usuario en la base de datos
     final UserModel savedUser = saveUserPort.save(userToSave);
 
-    // Clean Code - Regla 10: otro comentario redundante.
-    // enviar notificacion de bienvenida al usuario creado
-    emailNotificationService.notifyUserCreated(savedUser, command.password());
+    // Corrección de seguridad:
+    // la contraseña original no debe circular hacia servicios de notificación
+    // ni exponerse por correo. El alta solo envía datos no sensibles.
+    emailNotificationService.notifyUserCreated(savedUser);
 
     // retornar el usuario guardado
     return savedUser;

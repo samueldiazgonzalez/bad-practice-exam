@@ -40,7 +40,7 @@ class EmailNotificationServiceTest {
   private static final String NAME = "John Arrieta";
   private static final String PASSWORD = "SecurePass1";
   private static final String TEMPLATE_CONTENT =
-      "<html>{{name}} {{email}} {{password}} {{role}} {{status}}</html>";
+      "<html>{{name}} {{email}} {{role}} {{status}}</html>";
 
   private UserModel user;
 
@@ -65,7 +65,7 @@ class EmailNotificationServiceTest {
   @Test
   void shouldSendCreatedNotificationToCorrectEmail() {
     // VIOLACIÓN Regla 11: se eliminaron los comentarios Arrange–Act–Assert.
-    service.notifyUserCreated(user, PASSWORD);
+    service.notifyUserCreated(user);
     verify(emailSenderPort)
         .send(
             argThat(
@@ -102,7 +102,7 @@ class EmailNotificationServiceTest {
     doThrow(cause).when(emailSenderPort).send(any());
 
     // Act & Assert
-    assertThrows(EmailSenderException.class, () -> service.notifyUserCreated(user, PASSWORD));
+    assertThrows(EmailSenderException.class, () -> service.notifyUserCreated(user));
   }
 
   // ── re-lanzar EmailSenderException en notifyUserUpdated
@@ -129,7 +129,7 @@ class EmailNotificationServiceTest {
     doReturn(null).when(serviceSpy).openResourceStream(any());
 
     // Act & Assert
-    assertThrows(EmailSenderException.class, () -> serviceSpy.notifyUserCreated(user, PASSWORD));
+    assertThrows(EmailSenderException.class, () -> serviceSpy.notifyUserCreated(user));
   }
 
   // ── loadTemplate() — rama: IOException al leer el stream
@@ -144,7 +144,7 @@ class EmailNotificationServiceTest {
     doReturn(brokenStream).when(serviceSpy).openResourceStream(any());
 
     // Act & Assert
-    assertThrows(EmailSenderException.class, () -> serviceSpy.notifyUserCreated(user, PASSWORD));
+    assertThrows(EmailSenderException.class, () -> serviceSpy.notifyUserCreated(user));
   }
 
   // ── renderTemplate() — todos los tokens se sustituyen
@@ -152,16 +152,21 @@ class EmailNotificationServiceTest {
   @Test
   @DisplayName("renderTemplate() sustituye todos los tokens del template correctamente")
   void shouldRenderAllTokensInTemplate() {
-    // Arrange — template propio con todos los tokens del método notifyUserCreated
+    // Arrange — template propio con los tokens no sensibles del método notifyUserCreated
     final InputStream templateStream =
         new ByteArrayInputStream(TEMPLATE_CONTENT.getBytes(StandardCharsets.UTF_8));
     doReturn(templateStream).when(serviceSpy).openResourceStream(any());
 
     // Act
-    serviceSpy.notifyUserCreated(user, PASSWORD);
+    serviceSpy.notifyUserCreated(user);
 
-    // Assert — el body enviado contiene los valores interpolados
+    // Assert — el body enviado contiene los valores interpolados y no expone la contraseña original
     verify(spyEmailSenderPort)
-        .send(argThat(dest -> dest.getBody().contains(NAME) && dest.getBody().contains(EMAIL)));
+        .send(
+            argThat(
+                dest ->
+                    dest.getBody().contains(NAME)
+                        && dest.getBody().contains(EMAIL)
+                        && !dest.getBody().contains(PASSWORD)));
   }
 }
