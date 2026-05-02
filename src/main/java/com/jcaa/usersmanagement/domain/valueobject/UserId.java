@@ -6,12 +6,8 @@ import java.util.Objects;
 public record UserId(String value) {
 
   public UserId {
-    if (Objects.isNull(value)) {
-      throw new NullPointerException("UserId cannot be null");
-    }
-    final String normalizedValue = value.trim();
+    final String normalizedValue = Objects.requireNonNull(value, "UserId cannot be null").trim();
     validateNotEmpty(normalizedValue);
-    // asigna el valor normalizado al componente
     value = normalizedValue;
   }
 

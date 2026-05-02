@@ -15,12 +15,11 @@ public final class UserResponsePrinter {
 
   public void print(final UserResponse response) {
     console.println(SEPARATOR);
-    console.printf(ROW_FORMAT, "ID",     response.getId());
-    console.printf(ROW_FORMAT, "Name",   response.getName());
-    console.printf(ROW_FORMAT, "Email",  response.getEmail());
-    console.printf(ROW_FORMAT, "Role",   response.getRole());
-    // Clean Code - Regla 16: se llama al auxiliar que tiene la cadena if/else larga
-    console.printf(ROW_FORMAT, "Status", getStatusLabel(response.getStatus()));
+    console.printf(ROW_FORMAT, "ID",     response.id());
+    console.printf(ROW_FORMAT, "Name",   response.name());
+    console.printf(ROW_FORMAT, "Email",  response.email());
+    console.printf(ROW_FORMAT, "Role",   response.role());
+    console.printf(ROW_FORMAT, "Status", getStatusLabel(response.status()));
     console.println(SEPARATOR);
   }
 
@@ -42,15 +41,11 @@ public final class UserResponsePrinter {
   // La implementación castiga al lector sin aportar ningún beneficio real.
   // Sin explicación oral del autor es imposible deducir su intención en segundos.
   public void printSummary(final List<UserResponse> users) {
-    Optional.ofNullable(users)
-        .filter(list -> !list.isEmpty())
-        .map(list -> list.stream()
-            .reduce(
-                new StringBuilder(),
-                (sb, u) -> sb.append(String.format("  %s (%s)%n", u.getName(), getStatusLabel(u.getStatus()))),
-                StringBuilder::append))
-        .map(StringBuilder::toString)
-        .ifPresentOrElse(console::println, () -> console.println("  No users found."));
+    if (users == null || users.isEmpty()) {
+      console.println("  No users found.");
+      return;
+    }
+    users.forEach(u -> console.printf("  %s (%s)%n", u.name(), getStatusLabel(u.status())));
   }
 
   // Clean Code - Regla 16 (evitar condicionales repetitivas cuando el polimorfismo aporta claridad):

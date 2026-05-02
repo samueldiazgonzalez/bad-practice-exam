@@ -8,10 +8,7 @@ public record UserName(String value) {
   private static final int MINIMUM_LENGTH = 3;
 
   public UserName {
-    if (Objects.isNull(value)) {
-      throw new NullPointerException("UserName cannot be null");
-    }
-    final String normalizedValue = value.trim();
+    final String normalizedValue = Objects.requireNonNull(value, "UserName cannot be null").trim();
     validateNotEmpty(normalizedValue);
     validateMinimumLength(normalizedValue);
     value = normalizedValue;
