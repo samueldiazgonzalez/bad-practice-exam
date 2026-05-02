@@ -17,7 +17,7 @@ import lombok.Value;
 // Con @Data + @AllArgsConstructor cualquiera puede hacer userModel.setStatus(BLOCKED)
 // desde fuera del dominio, rompiendo el encapsulamiento.
 @Value
-public class UserModel {
+public final class UserModel {
 
   UserId id;
   UserName name;

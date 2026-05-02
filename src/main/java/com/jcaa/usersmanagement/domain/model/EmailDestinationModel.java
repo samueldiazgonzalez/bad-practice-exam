@@ -4,7 +4,7 @@ import java.util.Objects;
 import lombok.Value;
 
 @Value
-public class EmailDestinationModel {
+public final class EmailDestinationModel {
 
   String destinationEmail;
   String destinationName;

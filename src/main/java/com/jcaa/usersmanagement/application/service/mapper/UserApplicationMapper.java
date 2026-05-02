@@ -11,9 +11,11 @@ import com.jcaa.usersmanagement.domain.valueobject.UserEmail;
 import com.jcaa.usersmanagement.domain.valueobject.UserId;
 import com.jcaa.usersmanagement.domain.valueobject.UserName;
 import com.jcaa.usersmanagement.domain.valueobject.UserPassword;
+import lombok.experimental.UtilityClass;
 import java.util.Objects;
 
-public class UserApplicationMapper {
+@UtilityClass
+public final class UserApplicationMapper {
 
   public static UserModel fromCreateCommandToModel(final CreateUserCommand command) {
     return UserModel.create(
