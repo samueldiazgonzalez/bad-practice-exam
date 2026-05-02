@@ -22,7 +22,9 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.util.*;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
 
 @Log
 @RequiredArgsConstructor
@@ -105,13 +107,10 @@ public final class UserRepositoryMySQL
       final String password,
       final String role,
       final String status) {
-    // Clean Code - Regla 10: comentario redundante — la línea siguiente ya es clara.
-    // verificar que todos los parámetros tengan valor
-    if (id == null || name == null || email == null || password == null || role == null || status == null) {
+    if (Objects.isNull(id) || Objects.isNull(name) || Objects.isNull(email)
+        || Objects.isNull(password) || Objects.isNull(role) || Objects.isNull(status)) {
       throw new IllegalArgumentException("Todos los campos son obligatorios");
     }
-    // Clean Code - Regla 10: otro comentario redundante.
-    // construir y guardar el modelo
     throw new UnsupportedOperationException("Usar save(UserModel) en su lugar.");
   }
 

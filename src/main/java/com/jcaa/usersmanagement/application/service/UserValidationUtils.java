@@ -3,6 +3,8 @@ package com.jcaa.usersmanagement.application.service;
 import com.jcaa.usersmanagement.domain.model.UserModel;
 import com.jcaa.usersmanagement.domain.enums.UserStatus;
 import com.jcaa.usersmanagement.domain.enums.UserRole;
+import com.jcaa.usersmanagement.domain.valueobject.UserPassword;
+import java.util.Objects;
 
 /**
  * Clean Code - Regla 13 (evitar clases utilitarias innecesarias):
@@ -35,7 +37,7 @@ public class UserValidationUtils {
   // Clean Code - Regla 13: la validación de si un usuario puede hacer login
   // debería vivir en UserModel.isAllowedToLogin() o en un servicio de dominio.
   public static boolean isUserActive(final UserModel user) {
-    return user.getStatus() == UserStatus.ACTIVE;
+    return user.isAllowedToLogin();
   }
 
   // Clean Code - Regla 13: esta regla de negocio (qué roles son administradores)
@@ -49,17 +51,15 @@ public class UserValidationUtils {
   // Clean Code - Regla 23: el conocimiento de qué es un email válido está disperso
   // entre UserEmail, UserValidationUtils y potencialmente otras clases.
   public static boolean isValidEmail(final String email) {
-    if (email == null || email.isBlank()) {
+    if (Objects.isNull(email) || email.isBlank()) {
       return false;
     }
     return email.contains("@") && email.contains(".");
   }
 
   // Clean Code - Regla 13: validación que pertenece al value object UserPassword.
-  // Clean Code - Regla 18 (magic numbers): el número 8 es un magic number aquí —
-  // ya tiene significado en UserPassword pero se repite sin constante.
   public static boolean isValidPassword(final String password) {
-    return password != null && password.length() >= 8;
+    return UserPassword.isValid(password);
   }
 
   // Clean Code - Regla 20 (objeto antes que primitivo cuando el concepto lo merezca):
@@ -76,12 +76,12 @@ public class UserValidationUtils {
       final String status,
       final int maxInactivityDays) {
     // Clean Code - Regla 17: condición larga y difícil de leer que debería extraerse.
-    if (userId == null || userId.isBlank() || email == null || !email.contains("@")) {
+    if (Objects.isNull(userId) || userId.isBlank() || Objects.isNull(email) || !email.contains("@")) {
       return false;
     }
     // Clean Code - Regla 18: "ACTIVE" y "PENDING" son literales mágicos —
     // deberían ser UserStatus.ACTIVE.name() o constantes con nombre descriptivo.
-    return ("ACTIVE".equals(status) || "PENDING".equals(status)) && maxInactivityDays >= 0;
+    return (UserStatus.ACTIVE.name().equals(status) || UserStatus.PENDING.name().equals(status)) && maxInactivityDays >= 0;
   }
 }
 

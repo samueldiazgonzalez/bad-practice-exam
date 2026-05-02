@@ -10,8 +10,8 @@ import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.dto.CreateUser
 import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.dto.LoginRequest;
 import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.dto.UpdateUserRequest;
 import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.dto.UserResponse;
-
 import java.util.List;
+import java.util.Objects;
 
 public final class UserDesktopMapper {
 
@@ -67,7 +67,7 @@ public final class UserDesktopMapper {
   // de retornar un código de error (-1). El nombre expresa la intención ("requireValidId"),
   // y el contrato de salida es claro: o pasa sin error o lanza excepción.
   private static void requireValidId(final String id) {
-    if (id == null || id.isBlank()) {
+    if (Objects.isNull(id) || id.isBlank()) {
       throw new IllegalArgumentException("ID inválido");
     }
   }
