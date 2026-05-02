@@ -10,6 +10,7 @@ import com.jcaa.usersmanagement.domain.valueobject.UserPassword;
 import com.jcaa.usersmanagement.infrastructure.adapter.persistence.dto.UserPersistenceDto;
 import com.jcaa.usersmanagement.infrastructure.adapter.persistence.entity.UserEntity;
 
+import lombok.experimental.UtilityClass;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
@@ -22,28 +23,25 @@ import java.util.List;
 // Esta clase existe porque NO se usa MapStruct (regla 7 de Reglas 1.md: usar MapStruct como
 // única librería de mapeo). Al escribir mappers manualmente se crea una clase "utilitaria"
 // cuya lógica debería estar generada automáticamente, no dispersa en código manual.
-// Una clase UserPersistenceMapper escrita a mano es señal de lógica mal ubicada.
+@UtilityClass
 public class UserPersistenceMapper {
 
-  public UserPersistenceDto fromModelToDto(final UserModel user) {
+  public static UserPersistenceDto fromModelToDto(final UserModel user) {
     // Clean Code - Regla 14 (Ley de Deméter):
-    // Cada línea encadena dos llamadas: user → getValue object → .value().
-    // Por ejemplo: user.getId().value() navega al interior del value object UserId
-    // para extraer el String. El mapper no debería acceder a los internals del value object;
-    // debería existir un método user.getIdValue() o delegarse al propio objeto.
-    // La Ley de Deméter dice: habla solo con tus amigos directos, no con los amigos de tus amigos.
+    // Se corrigió el encadenamiento de llamadas usando métodos de delegación en UserModel
+    // (getIdValue(), getNameValue(), etc.) para no navegar al interior de los value objects.
     return new UserPersistenceDto(
-        user.getId().value(),
-        user.getName().value(),
-        user.getEmail().value(),
-        user.getPassword().value(),
-        user.getRole().name(),
-        user.getStatus().name(),
+        user.getIdValue(),
+        user.getNameValue(),
+        user.getEmailValue(),
+        user.getPasswordValue(),
+        user.getRoleName(),
+        user.getStatusName(),
         null,
         null);
   }
 
-  public UserEntity fromResultSetToEntity(final ResultSet resultSet) throws SQLException {
+  public static UserEntity fromResultSetToEntity(final ResultSet resultSet) throws SQLException {
     return new UserEntity(
         resultSet.getString("id"),
         resultSet.getString("name"),
@@ -55,7 +53,7 @@ public class UserPersistenceMapper {
         resultSet.getString("updated_at"));
   }
 
-  public UserModel fromEntityToModel(final UserEntity entity) {
+  public static UserModel fromEntityToModel(final UserEntity entity) {
     return new UserModel(
         new UserId(entity.id()),
         new UserName(entity.name()),
@@ -65,11 +63,11 @@ public class UserPersistenceMapper {
         UserStatus.fromString(entity.status()));
   }
 
-  public UserModel fromResultSetToModel(final ResultSet resultSet) throws SQLException {
+  public static UserModel fromResultSetToModel(final ResultSet resultSet) throws SQLException {
     return fromEntityToModel(fromResultSetToEntity(resultSet));
   }
 
-  public List<UserModel> fromResultSetToModelList(final ResultSet resultSet) throws SQLException {
+  public static List<UserModel> fromResultSetToModelList(final ResultSet resultSet) throws SQLException {
     final List<UserModel> users = new ArrayList<>();
     while (resultSet.next()) {
       users.add(fromResultSetToModel(resultSet));

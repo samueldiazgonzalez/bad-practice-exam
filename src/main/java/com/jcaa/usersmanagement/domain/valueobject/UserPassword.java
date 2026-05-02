@@ -77,5 +77,4 @@ public final class UserPassword {
   public static boolean isValid(final String plainText) {
     return plainText != null && plainText.length() >= MINIMUM_LENGTH;
   }
-
 }
