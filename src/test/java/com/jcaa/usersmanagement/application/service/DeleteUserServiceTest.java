@@ -81,11 +81,12 @@ class DeleteUserServiceTest {
   void shouldThrowWhenUserNotFound() {
     // Arrange
     final DeleteUserCommand command = new DeleteUserCommand("no-existe");
-
     when(getUserByIdPort.getById(any())).thenReturn(Optional.empty());
 
     // Act & Assert
     assertThrows(UserNotFoundException.class, () -> service.execute(command));
+
+    // Assert (Verification)
     verify(deleteUserPort, never()).delete(any());
   }
 
@@ -99,6 +100,8 @@ class DeleteUserServiceTest {
 
     // Act & Assert
     assertThrows(ConstraintViolationException.class, () -> service.execute(command));
+
+    // Assert (Verification)
     verifyNoInteractions(deleteUserPort, getUserByIdPort);
   }
 }
