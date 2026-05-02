@@ -34,7 +34,7 @@ public final class CreateUserService implements CreateUserUseCase {
   public UserModel execute(final CreateUserCommand command) {
     validateCommand(command);
 
-    log.info("Creando usuario con email=" + command.email() + ", nombre=" + command.name());
+    log.info("Iniciando creación de nuevo usuario...");
 
     final UserEmail email = new UserEmail(command.email());
     ensureEmailIsNew(email);
