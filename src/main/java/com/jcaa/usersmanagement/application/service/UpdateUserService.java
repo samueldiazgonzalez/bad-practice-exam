@@ -31,7 +31,7 @@ public final class UpdateUserService implements UpdateUserUseCase {
 
   @Override
   public UserModel execute(final UpdateUserCommand command) {
-    validateCommand(command);
+    validateCommand(validator, command);
 
     log.info("Actualizando usuario id=" + command.id());
 
@@ -51,7 +51,7 @@ public final class UpdateUserService implements UpdateUserUseCase {
   }
 
 
-  private void validateCommand(final UpdateUserCommand command) {
+  private static void validateCommand(final Validator validator, final UpdateUserCommand command) {
     final Set<ConstraintViolation<UpdateUserCommand>> violations = validator.validate(command);
     if (!violations.isEmpty()) {
       throw new ConstraintViolationException(violations);

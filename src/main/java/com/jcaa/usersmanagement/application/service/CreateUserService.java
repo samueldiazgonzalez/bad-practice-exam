@@ -32,7 +32,7 @@ public final class CreateUserService implements CreateUserUseCase {
 
   @Override
   public UserModel execute(final CreateUserCommand command) {
-    validateCommand(command);
+    validateCommand(validator, command);
 
     log.info("Iniciando creación de nuevo usuario...");
 
@@ -54,7 +54,7 @@ public final class CreateUserService implements CreateUserUseCase {
     }
   }
 
-  private void validateCommand(final CreateUserCommand command) {
+  private static void validateCommand(final Validator validator, final CreateUserCommand command) {
     final Set<ConstraintViolation<CreateUserCommand>> violations = validator.validate(command);
     if (!violations.isEmpty()) {
       throw new ConstraintViolationException(violations);

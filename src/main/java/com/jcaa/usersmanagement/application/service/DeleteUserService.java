@@ -25,13 +25,13 @@ public final class DeleteUserService implements DeleteUserUseCase {
 
   @Override
   public void execute(final DeleteUserCommand command) {
-    validateCommand(command);
+    validateCommand(validator, command);
     final UserId userId = UserApplicationMapper.fromDeleteCommandToUserId(command);
     ensureUserExists(userId);
     deleteUserPort.delete(userId);
   }
 
-  private void validateCommand(final DeleteUserCommand command) {
+  private static void validateCommand(final Validator validator, final DeleteUserCommand command) {
     final Set<ConstraintViolation<DeleteUserCommand>> violations = validator.validate(command);
     if (!violations.isEmpty()) {
       throw new ConstraintViolationException(violations);

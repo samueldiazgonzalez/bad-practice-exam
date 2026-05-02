@@ -37,20 +37,23 @@ public final class UserManagementCli {
   }
 
   private void runLoop(final Map<MenuOption, OperationHandler> handlers) {
-    boolean running = true;
-    while (running) {
+    while (true) {
       printMenu();
       final int choice = console.readInt("\n  Option: ");
       final Optional<MenuOption> option = MenuOption.fromNumber(choice);
 
       if (option.isEmpty()) {
         console.println("  Invalid option. Please try again.");
-      } else if (option.get() == MenuOption.EXIT) {
-        console.println("\n  Goodbye!\n");
-        running = false;
-      } else {
-        executeHandler(handlers, option.get());
+        continue;
       }
+
+      final MenuOption selectedOption = option.get();
+      if (selectedOption == MenuOption.EXIT) {
+        console.println("\n  Goodbye!\n");
+        break;
+      }
+
+      executeHandler(handlers, selectedOption);
     }
   }
 
