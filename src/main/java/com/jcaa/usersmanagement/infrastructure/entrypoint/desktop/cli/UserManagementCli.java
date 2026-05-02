@@ -58,12 +58,8 @@ public final class UserManagementCli {
       final Map<MenuOption, OperationHandler> handlers, final MenuOption option) {
     try {
       handlers.get(option).handle();
-    } catch (final ConstraintViolationException exception) {
-      console.println("  Validation errors:");
-      exception.getConstraintViolations()
-          .forEach(violation -> console.println("    - " + violation.getMessage()));
     } catch (final RuntimeException exception) {
-      console.println("  Unexpected error: " + exception.getMessage());
+      console.println("  Error: " + exception.getMessage());
     }
   }
 
