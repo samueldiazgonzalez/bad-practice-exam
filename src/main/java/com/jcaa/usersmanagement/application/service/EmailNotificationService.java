@@ -121,10 +121,12 @@ public final class EmailNotificationService {
     try {
       emailSenderPort.send(destination);
     } catch (final EmailSenderException senderException) {
+      // Corrección de telemetría:
+      // el error conserva la causa técnica sin exponer el email del destinatario.
       log.log(
           Level.WARNING,
-          "[EmailNotificationService] No se pudo enviar correo a: {0}. Causa: {1}",
-          new Object[] {destination.getDestinationEmail(), senderException.getMessage()});
+          "[EmailNotificationService] No se pudo enviar un correo. Causa: {0}",
+          senderException.getMessage());
       throw senderException;
     }
   }

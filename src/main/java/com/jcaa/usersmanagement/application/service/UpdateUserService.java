@@ -38,7 +38,9 @@ public final class UpdateUserService implements UpdateUserUseCase {
     // Solución: void execute(command) para el comando + UserModel getUpdatedUser(id) para la consulta.
     validateCommand(command);
 
-    log.info("Actualizando usuario id=" + command.id() + ", email=" + command.email() + ", nombre=" + command.name());
+    // Corrección de telemetría:
+    // el log operativo evita identificadores y datos personales directos.
+    log.info("Actualizando un usuario");
 
     final UserId userId = new UserId(command.id());
     final UserModel current = findExistingUserOrFail(userId);

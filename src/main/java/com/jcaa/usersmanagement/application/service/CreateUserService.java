@@ -48,7 +48,9 @@ public final class CreateUserService implements CreateUserUseCase {
       throw new ConstraintViolationException(violations);
     }
 
-    log.info("Creando usuario con email=" + command.email() + ", nombre=" + command.name());
+    // Corrección de telemetría:
+    // el log operativo no expone email ni nombre del usuario.
+    log.info("Creando un nuevo usuario");
 
     // Clean Code - Regla 10: comentario redundante — el código siguiente ya dice lo mismo.
     // verificar si el email ya existe en la base de datos

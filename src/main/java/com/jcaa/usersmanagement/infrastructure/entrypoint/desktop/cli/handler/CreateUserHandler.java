@@ -33,9 +33,9 @@ public final class CreateUserHandler implements OperationHandler {
       console.println("\n  User created successfully.");
       printer.print(created);
     } catch (final UserAlreadyExistsException exception) {
-      // VIOLACIÓN Regla 6: se loguea el mensaje de la excepción que contiene PII (el email del usuario).
-      // Los datos de negocio/cliente son PII y no deben loguearse nunca.
-      LOGGER.warning("Usuario ya existe: " + exception.getMessage());
+      // Corrección de telemetría:
+      // el handler registra el fallo sin replicar el email contenido en la excepción.
+      LOGGER.warning("No se pudo crear el usuario porque ya existe un registro con ese correo");
       console.println("  Error: " + exception.getMessage());
     }
   }
