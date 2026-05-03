@@ -10,20 +10,16 @@ import com.jcaa.usersmanagement.domain.exception.UserNotFoundException;
 import com.jcaa.usersmanagement.domain.model.UserModel;
 import com.jcaa.usersmanagement.domain.valueobject.UserEmail;
 import com.jcaa.usersmanagement.domain.valueobject.UserId;
-import com.jcaa.usersmanagement.infrastructure.adapter.persistence.dto.UserPersistenceDto;
 import com.jcaa.usersmanagement.infrastructure.adapter.persistence.exception.PersistenceException;
 import com.jcaa.usersmanagement.infrastructure.adapter.persistence.mapper.UserPersistenceMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.java.Log;
 
-// VIOLACIÓN Regla 4: import con wildcard (*) — se deben declarar imports específicos,
-// nunca usar comodines porque ocultan qué clases se están usando realmente.
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.List;
-import java.util.Objects;
 import java.util.Optional;
 
 @Log
@@ -68,15 +64,13 @@ public final class UserRepositoryMySQL
 
   @Override
   public UserModel save(final UserModel user) {
-    final UserPersistenceDto dto = UserPersistenceMapper.fromModelToDto(user);
-    executeSave(dto);
+    executeSave(user);
     return findByIdOrFail(user.getId());
   }
 
   @Override
   public UserModel update(final UserModel user) {
-    final UserPersistenceDto dto = UserPersistenceMapper.fromModelToDto(user);
-    executeUpdate(dto);
+    executeUpdate(user);
     return findByIdOrFail(user.getId());
   }
 
@@ -128,31 +122,31 @@ public final class UserRepositoryMySQL
     }
   }
 
-  private void executeSave(final UserPersistenceDto dto) {
+  private void executeSave(final UserModel user) {
     try (final PreparedStatement statement = connection.prepareStatement(SQL_INSERT)) {
-      statement.setString(1, dto.id());
-      statement.setString(2, dto.name());
-      statement.setString(3, dto.email());
-      statement.setString(4, dto.password());
-      statement.setString(5, dto.role());
-      statement.setString(6, dto.status());
+      statement.setString(1, user.getIdValue());
+      statement.setString(2, user.getNameValue());
+      statement.setString(3, user.getEmailValue());
+      statement.setString(4, user.getPasswordValue());
+      statement.setString(5, user.getRoleName());
+      statement.setString(6, user.getStatusName());
       statement.executeUpdate();
     } catch (final SQLException exception) {
-      throw PersistenceException.becauseSaveFailed(dto.id(), exception);
+      throw PersistenceException.becauseSaveFailed(user.getIdValue(), exception);
     }
   }
 
-  private void executeUpdate(final UserPersistenceDto dto) {
+  private void executeUpdate(final UserModel user) {
     try (final PreparedStatement statement = connection.prepareStatement(SQL_UPDATE)) {
-      statement.setString(1, dto.name());
-      statement.setString(2, dto.email());
-      statement.setString(3, dto.password());
-      statement.setString(4, dto.role());
-      statement.setString(5, dto.status());
-      statement.setString(6, dto.id());
+      statement.setString(1, user.getNameValue());
+      statement.setString(2, user.getEmailValue());
+      statement.setString(3, user.getPasswordValue());
+      statement.setString(4, user.getRoleName());
+      statement.setString(5, user.getStatusName());
+      statement.setString(6, user.getIdValue());
       statement.executeUpdate();
     } catch (final SQLException exception) {
-      throw PersistenceException.becauseUpdateFailed(dto.id(), exception);
+      throw PersistenceException.becauseUpdateFailed(user.getIdValue(), exception);
     }
   }
 

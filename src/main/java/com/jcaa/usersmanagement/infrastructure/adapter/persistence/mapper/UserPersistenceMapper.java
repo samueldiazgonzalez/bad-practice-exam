@@ -7,7 +7,6 @@ import com.jcaa.usersmanagement.domain.valueobject.UserEmail;
 import com.jcaa.usersmanagement.domain.valueobject.UserId;
 import com.jcaa.usersmanagement.domain.valueobject.UserName;
 import com.jcaa.usersmanagement.domain.valueobject.UserPassword;
-import com.jcaa.usersmanagement.infrastructure.adapter.persistence.dto.UserPersistenceDto;
 import com.jcaa.usersmanagement.infrastructure.adapter.persistence.entity.UserEntity;
 
 import lombok.experimental.UtilityClass;
@@ -18,18 +17,6 @@ import java.util.List;
 
 @UtilityClass
 public final class UserPersistenceMapper {
-
-  public static UserPersistenceDto fromModelToDto(final UserModel user) {
-    return new UserPersistenceDto(
-        user.getIdValue(),
-        user.getNameValue(),
-        user.getEmailValue(),
-        user.getPasswordValue(),
-        user.getRoleName(),
-        user.getStatusName(),
-        null,
-        null);
-  }
 
   public static UserEntity fromResultSetToEntity(final ResultSet resultSet) throws SQLException {
     return new UserEntity(

@@ -11,7 +11,6 @@ import com.jcaa.usersmanagement.domain.valueobject.UserEmail;
 import com.jcaa.usersmanagement.domain.valueobject.UserId;
 import com.jcaa.usersmanagement.domain.valueobject.UserName;
 import com.jcaa.usersmanagement.domain.valueobject.UserPassword;
-import com.jcaa.usersmanagement.infrastructure.adapter.persistence.dto.UserPersistenceDto;
 import com.jcaa.usersmanagement.infrastructure.adapter.persistence.entity.UserEntity;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -58,26 +57,6 @@ class UserPersistenceMapperTest {
     userEntity = new UserEntity(ID, NAME, EMAIL, HASH, ROLE, STATUS, CREATED_AT, UPDATED_AT);
   }
 
-  // ── fromModelToDto()
-
-  @Test
-  @DisplayName("fromModelToDto() maps all UserModel fields and sets null timestamps")
-  void shouldMapModelToDto() {
-    // Act
-    final UserPersistenceDto result = UserPersistenceMapper.fromModelToDto(userModel);
-
-    // Assert
-    assertAll(
-        "fromModelToDto()",
-        () -> assertEquals(ID, result.id(), "id"),
-        () -> assertEquals(NAME, result.name(), "name"),
-        () -> assertEquals(EMAIL, result.email(), "email"),
-        () -> assertEquals(HASH, result.password(), "password"),
-        () -> assertEquals(ROLE, result.role(), "role"),
-        () -> assertEquals(STATUS, result.status(), "status"),
-        () -> assertNull(result.createdAt(), "createdAt must be null"),
-        () -> assertNull(result.updatedAt(), "updatedAt must be null"));
-  }
 
   // ── fromEntityToModel()
 
