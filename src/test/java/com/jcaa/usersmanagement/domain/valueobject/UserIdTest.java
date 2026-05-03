@@ -3,32 +3,43 @@ package com.jcaa.usersmanagement.domain.valueobject;
 import static org.junit.jupiter.api.Assertions.*;
 
 import com.jcaa.usersmanagement.domain.exception.InvalidUserIdException;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
-// VIOLACIÓN Regla 11: se eliminó @DisplayName de la clase y de todos los métodos.
-// Los tests deben tener nombres descriptivos con @DisplayName para documentar el comportamiento.
+/**
+ * Pruebas unitarias para {@link UserId}.
+ */
+@DisplayName("UserId")
 class UserIdTest {
 
   @ParameterizedTest
+  @DisplayName("Constructor: crea un UserId con el valor normalizado (trimmed)")
   @ValueSource(strings = {" user123 ", "  user123  ", "user123\t"})
   void shouldCreateUserIdWithTrimmedValue(String input) {
-    // VIOLACIÓN Regla 11: se eliminaron los comentarios Arrange–Act–Assert.
-    final String correctUserId = "user123";
+    // Arrange
+    final String expected = "user123";
+
+    // Act
     final UserId userId = new UserId(input);
-    // VIOLACIÓN Regla 11: se usa assertTrue(x.equals(y)) en lugar de assertEquals(x, y).
-    assertTrue(correctUserId.equals(userId.toString()));
+
+    // Assert
+    assertEquals(expected, userId.value());
   }
 
   @Test
+  @DisplayName("Constructor: lanza NullPointerException cuando el id es null")
   void shouldThrowNullPointerExceptionWhenUserIdIsNull() {
+    // Act & Assert
     assertThrows(NullPointerException.class, () -> new UserId(null));
   }
 
   @ParameterizedTest
+  @DisplayName("Constructor: lanza InvalidUserIdException cuando el id es vacío o solo espacios")
   @ValueSource(strings = {"", "   ", "\t", "\n", "\r", "\f", "\b"})
   void shouldThrowIllegalArgumentExceptionWhenUserIdIsEmpty(String input) {
+    // Act & Assert
     assertThrows(InvalidUserIdException.class, () -> new UserId(input));
   }
 }
