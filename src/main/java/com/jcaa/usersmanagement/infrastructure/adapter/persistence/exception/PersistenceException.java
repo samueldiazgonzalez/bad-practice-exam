@@ -12,6 +12,7 @@ public final class PersistenceException extends RuntimeException {
   private static final String MSG_FIND_ALL_FAILED = "Failed to retrieve all users.";
   private static final String MSG_DELETE_FAILED = "Failed to delete user with ID: '%s'.";
   private static final String MSG_CONNECTION_FAILED = "Could not establish database connection.";
+  private static final String MSG_READ_FAILED = "Failed to read user data from database.";
 
   private PersistenceException(final String message, final Throwable cause) {
     super(message, cause);
@@ -47,5 +48,9 @@ public final class PersistenceException extends RuntimeException {
 
   public static PersistenceException becauseConnectionFailed(final Throwable cause) {
     return new PersistenceException(MSG_CONNECTION_FAILED, cause);
+  }
+
+  public static PersistenceException becauseReadFailed(final Throwable cause) {
+    return new PersistenceException(MSG_READ_FAILED, cause);
   }
 }

@@ -65,8 +65,6 @@ public final class UpdateUserService implements UpdateUserUseCase {
   }
 
   private void ensureEmailIsNotTakenByAnotherUser(final UserEmail newEmail, final UserId ownerId) {
-    // Corrección Regla 17, 25, 26 y 27:
-    // la validación consulta una sola vez y expresa directamente la intención.
     final var existingUser = getUserByEmailPort.getByEmail(newEmail);
     if (existingUser.isPresent() && !existingUser.get().getId().equals(ownerId)) {
       throw UserAlreadyExistsException.becauseEmailAlreadyExists(newEmail.value());
